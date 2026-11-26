@@ -74,10 +74,26 @@ input[type=text],input[type=password],select{padding:10px;border:1px solid var(-
 #ekb{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--b);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 14px #0002}
 #ekb[hidden]{display:none}#ekb .row{margin:6px 0}#ekb .keys{max-height:128px}.keys.hk button{font-family:var(--d)}
 #ekb .tabs button{padding:5px 9px}#editor.kb{padding-bottom:310px}#ekt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-</style></head><body>
+.stat{display:flex;gap:8px;margin-bottom:10px}.stat div{flex:1;background:var(--c);border:1px solid var(--b);border-radius:12px;padding:8px 4px;text-align:center}.stat b{display:block;font-size:20px}.stat small{color:var(--m)}
+.nodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin:6px 0 16px}
+.node{background:var(--c);border:2px solid var(--b);border-radius:16px;padding:8px 4px;text-align:center;cursor:pointer;min-height:86px}
+.node span{display:block;font-size:22px;min-height:30px}.node small{display:block;color:var(--m);font-size:12px;line-height:1.25}
+.node.lock{opacity:.55}.node.c1{border-color:#c9a227}.node.c2{border-color:#8da0d6}.node.c3{border-color:#2e9e5b}
+.go{width:100%;font-size:18px;padding:14px;margin:6px 0}.uh{margin:14px 0 2px;font-size:17px}.uh small{color:var(--m);font-weight:400}
+.fb{border-radius:12px;padding:10px 12px;margin:12px 0;border:2px solid}.fb.ok{background:#2e9e5b22;border-color:#2e9e5b}.fb.no{background:#d9534f22;border-color:#d9534f}.fb p{margin:6px 0}
+.bla{min-height:62px;border:2px dashed var(--b);border-radius:12px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;align-items:center}
+.tile{font:28px var(--g);background:var(--c);border:1px solid var(--b);border-radius:10px;padding:6px 12px;cursor:pointer}
+.cmp{display:flex;gap:12px;justify-content:center}.cmp div{text-align:center;font:44px var(--g)}.cmp small{display:block;font:14px system-ui;color:var(--m)}
+.bd{display:inline-flex;gap:8px;flex-wrap:wrap}.bd span{text-align:center}.bd b{font:30px var(--g);display:block}.bd small{color:var(--m)}
+.qa .btn.sm{font-size:22px}.ctx{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:10px;margin:10px 0}
+.lg{display:flex;gap:6px;flex-wrap:wrap}.lg span{background:var(--bg);border:1px solid var(--b);border-radius:10px;padding:4px 8px;text-align:center;font:26px var(--g)}.lg small{display:block;font:12px system-ui;color:var(--m)}
+.note{background:#c9a22722;border:1px solid #c9a22788;border-radius:10px;padding:8px 10px;font-size:14px;margin:8px 0}
+</style>
+<link rel="stylesheet" href="theme.css"></head><body>
 <header><button id="back" hidden>&larr;</button><h1 id="ttl">Masram Gondi Learning</h1></header>
 <main>
-<section id="home" class="v"><div class="menu" id="menu"></div>
+<section id="home" class="v"><div id="path"></div>
+ <details class="about" id="tools"><summary><b>More tools</b> &mdash; reader, converter, dictionary, letter charts</summary><div class="menu" id="menu" style="margin-top:10px"></div></details>
  <p class="warn" style="text-align:center;margin-top:18px">Made by Sangram Singh Markam &middot; <a href="#" id="sup">Support this app</a></p></section>
 <input type="file" id="jf" accept=".json,application/json" hidden>
 <section id="dict" class="v" hidden>
@@ -88,7 +104,7 @@ input[type=text],input[type=password],select{padding:10px;border:1px solid var(-
  <div class="row" id="az"></div><div id="dlist"></div>
 </section>
 <section id="word" class="v" hidden>
- <div id="wvis"></div><div id="wd"></div><div class="dev" id="wdv" style="font-size:26px;text-align:center"></div>
+ <div id="wvis"></div><div id="wd"></div><div class="dev" id="wdv" style="font-size:26px;text-align:center"></div><div class="sub" id="wdia" style="text-align:center"></div>
  <div class="row" style="justify-content:center"><button class="btn p" id="wlis">&#9654; Listen (Hindi)</button><button class="btn" id="wfav"></button><button class="btn" id="wcp">Copy</button></div>
  <h3>Meanings &amp; related words</h3><div class="row" id="wtags"></div>
  <h3 id="wlh" hidden>Linked from</h3><div class="row" id="wlk"></div>
@@ -111,7 +127,9 @@ input[type=text],input[type=password],select{padding:10px;border:1px solid var(-
   <label class="sl">Related Gondi words <small>(comma separated)</small></label>
   <input type="text" id="erl" class="g" data-g data-n="Related Gondi words" placeholder="Gondi, Gondi, &hellip;" autocomplete="off" spellcheck="false">
   <p class="sub">Several meanings in one box: separate them with a comma.</p>
-  <input type="text" id="ee" data-n="Emoji" placeholder="Emoji (optional) e.g. &#127822;">
+  <label class="sl">Dialect / source tag <small>(optional, e.g. Betul, Chhindwara, family, school)</small></label>
+   <input type="text" id="edia" data-n="Dialect / source" placeholder="Dialect or source (optional)" autocomplete="off">
+   <input type="text" id="ee" data-n="Emoji" placeholder="Emoji (optional) e.g. &#127822;">
   <select id="eit"><option value="none">No image</option><option value="url">Image URL</option><option value="file">Upload image</option></select>
   <input type="text" id="eiu" placeholder="https://example.com/image.jpg" hidden><input type="file" id="eif" accept="image/*" hidden>
   <button class="btn p" id="eadd">&#10133; Add entry</button></div>
@@ -156,6 +174,8 @@ input[type=text],input[type=password],select{padding:10px;border:1px solid var(-
  </div>
  <div id="djlist"></div>
 </section>
+<section id="lint" class="v" hidden></section>
+<section id="ex" class="v" hidden></section>
 <section id="lesson" class="v" hidden><p class="warn" style="color:var(--m)">Tap a card to hear it in Hindi.</p><div class="grid" id="grid"></div></section>
 <section id="quiz" class="v" hidden>
  <p>What is the English transcription for this character?</p><div class="big" id="q">?</div>
@@ -183,6 +203,7 @@ input[type=text],input[type=password],select{padding:10px;border:1px solid var(-
  <p id="sst" class="sub">&nbsp;</p>
 </section>
 <section id="reader" class="v" hidden>
+ <p class="note">&#128264; Audio note: the voice reads the <b>Hindi (Devanagari)</b> form of the Gondi letters with a Hindi voice. It is a pronunciation aid to use beside the Gondi script, not a native Gondi recording.</p>
  <textarea id="inp" placeholder="Type or tap Gondi letters below…"></textarea>
  <div class="row" id="samples"></div>
  <div class="tabs row" id="tabs"></div><div class="keys" id="keys"></div>
@@ -226,10 +247,10 @@ const L={vow:['Independent Vowels',VOW.map(v=>[ch(v[0]),v[1].toUpperCase()])],
  con:['Consonants',CR.map((r,i)=>[ch(0x11D0C+i),(r+'a').toUpperCase()])],
  sig:['Dependent Signs',[...SIG.map(s=>[KA+ch(s[0]),'K'+s[1].toUpperCase()]),...MRK.map(m=>[KA+ch(m[0]),'KA '+m[3]])]],
  dig:['Digits',[...Array(10)].map((_,i)=>[ch(0x11D50+i),''+i])]};
-let cur0='home';const BK={word:'dict',snd:'about',devjson:'about'},T={snd:'Sound Mapping',devjson:'Edit Dictionary (Developer)',conv:'Hindi \u21c4 Gondi Converter',dict:'Gondi Dictionary',editor:'Create / Edit Dictionary',about:'About & Support',word:'Word',wq:'Word Quiz'};
-function show(v,t){cur0=v;document.querySelectorAll('.v').forEach(e=>e.hidden=e.id!=v);$('#back').hidden=v=='home';$('#ttl').textContent=t||T[v]||'Masram Gondi Learning';if(v!='reader')stop();scrollTo(0,0)}
+let cur0='home';const BK={word:'dict',snd:'about',devjson:'about'},T={lint:'Lesson',ex:'Practice',snd:'Sound Mapping',devjson:'Edit Dictionary (Developer)',conv:'Hindi \u21c4 Gondi Converter',dict:'Gondi Dictionary',editor:'Create / Edit Dictionary',about:'About & Support',word:'Word',wq:'Word Quiz'};
+function show(v,t){cur0=v;if(v=='home'&&window.pathRender)pathRender();document.querySelectorAll('.v').forEach(e=>e.hidden=e.id!=v);$('#back').hidden=v=='home';$('#ttl').textContent=t||T[v]||'Masram Gondi Learning';if(v!='reader')stop();scrollTo(0,0)}
 $('#back').onclick=()=>{const p=BK[cur0]||'home';show(p);if(p=='dict')dRender()};
-[...Object.keys(L).map((k,i)=>[(i+1)+'. Learn '+L[k][0],()=>lesson(k)]),['5. Take Quiz',()=>{show('quiz','Quiz');next()}],['6. Reader & Hindi Audio',()=>{show('reader','Gondi → Hindi Audio');render()}],['7. Hindi \u21c4 Gondi Converter',()=>{show('conv');cRender()}],['8. Gondi Dictionary',()=>{show('dict');dRender()}],['9. Create / Edit Dictionary',()=>{show('editor');eRender()}],['10. Word Quiz (from Dictionary)',()=>{show('wq');wqSetup()}]]
+[...Object.keys(L).map((k,i)=>['Letter chart: '+L[k][0],()=>lesson(k)]),['Free-practice quiz (characters)',()=>{show('quiz','Quiz');next()}],['Reader & Hindi Audio',()=>{show('reader','Gondi → Hindi Audio');render()}],['Hindi \u21c4 Gondi Converter',()=>{show('conv');cRender()}],['Gondi Dictionary',()=>{show('dict');dRender()}],['Create / Edit Dictionary',()=>{show('editor');eRender()}],['Word Quiz (from Dictionary)',()=>{show('wq');wqSetup()}]]
  .forEach(([t,f])=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=f;$('#menu').append(b)});
 function lesson(k){show('lesson',L[k][0]);const g=$('#grid');g.textContent='';
  L[k][1].forEach(([c,n])=>{const d=document.createElement('div');d.className='card';d.innerHTML='<div class="g">'+c+'</div><small>'+n+'</small>';d.onclick=()=>play([{t:toDev(c),e:[]}]);g.append(d)})}
@@ -307,7 +328,7 @@ function dRender(){BK.word='dict';const q=$('#dq').value.trim(),all=sorted();let
  const l=$('#dlist');l.textContent='';L.slice(0,300).forEach(e=>l.append(item(e)));
  if(!L.length){const p=document.createElement('p');p.className='sub';p.textContent=DB.length?(favOnly&&!q?'No saved words yet. Tap ☆ on a word to save it.':'No matching words found.'):'The dictionary is empty. Load a JSON file made with the Word Link app, or add words in "Create / Edit Dictionary".';l.append(p)}
  else if(L.length>300){const p=document.createElement('p');p.className='sub';p.textContent='Showing 300 of '+L.length+' — search or pick a letter to narrow down.';l.append(p)}}
-function openW(e){curE=e;show('word');$('#wd').textContent=e.primaryWord;$('#wdv').textContent=toDev(e.primaryWord);$('#wvis').innerHTML=e.image||e.emoji?vis(e):'';
+function openW(e){curE=e;show('word');$('#wd').textContent=e.primaryWord;$('#wdv').textContent=toDev(e.primaryWord);$('#wdia').textContent=e.dialect?'Dialect / source: '+e.dialect:'';$('#wvis').innerHTML=e.image||e.emoji?vis(e):'';
  $('#wfav').textContent=FAV.has(e.id)?'★ Saved':'☆ Save';
  const chips=(box,list,cb)=>{box.textContent='';list.forEach(w=>{const l=DB.find(x=>x.primaryWord==w&&x!=e),b=document.createElement('button');b.className='chip'+(l?' on':'')+(isG(w)?' g':'');b.textContent=w;b.onclick=()=>cb(w,l);box.append(b)})};
  chips($('#wtags'),e.associatedWords,(w,l)=>l?openW(l):(show('dict'),$('#dq').value=w,ltr='',favOnly=false,dRender()));
@@ -320,12 +341,12 @@ $('#wlis').onclick=()=>play([{t:toDev(curE.primaryWord),e:[]}]);
 $('#wfav').onclick=()=>{fav(curE);$('#wfav').textContent=FAV.has(curE.id)?'★ Saved':'☆ Save'};
 $('#wcp').onclick=async()=>{try{await navigator.clipboard.writeText(curE.primaryWord+' ('+toDev(curE.primaryWord)+')\n'+curE.associatedWords.join(', '))}catch(e){}};
 // JSON load / save (same file format as the Word Link app)
-const norm=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.primaryWord=='string'&&x.primaryWord.trim()).map(x=>({id:String(x.id||uid()),primaryWord:x.primaryWord.trim(),associatedWords:(Array.isArray(x.associatedWords)?x.associatedWords:[]).map(w=>String(w).trim()).filter(Boolean),image:x.image||'',emoji:x.emoji||''}));
+const norm=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.primaryWord=='string'&&x.primaryWord.trim()).map(x=>({id:String(x.id||uid()),primaryWord:x.primaryWord.trim(),associatedWords:(Array.isArray(x.associatedWords)?x.associatedWords:[]).map(w=>String(w).trim()).filter(Boolean),image:x.image||'',emoji:x.emoji||'',...(x.dialect?{dialect:String(x.dialect).trim()}:{})}));
 function loadJSON(f){const r=new FileReader();r.onload=()=>{let n;try{n=norm(JSON.parse(r.result))}catch(e){return alert('This file is not valid JSON.')}
  if(!n.length)return alert('No dictionary entries found in this file.');
  if(!(DB.length&&confirm('Add these '+n.length+' entries to your current dictionary?\nOK = Merge, Cancel = Replace')))DB=[];
  const ix=new Map(DB.map(d=>[d.primaryWord,d])),ids=new Set(DB.map(d=>d.id));
- n.forEach(x=>{const o=ix.get(x.primaryWord);if(o){x.associatedWords.forEach(w=>{if(!o.associatedWords.includes(w))o.associatedWords.push(w)});o.image=o.image||x.image;o.emoji=o.emoji||x.emoji}else{if(ids.has(x.id))x.id=uid();DB.push(x);ix.set(x.primaryWord,x);ids.add(x.id)}});
+ n.forEach(x=>{const o=ix.get(x.primaryWord);if(o){x.associatedWords.forEach(w=>{if(!o.associatedWords.includes(w))o.associatedWords.push(w)});o.image=o.image||x.image;o.emoji=o.emoji||x.emoji;if(x.dialect&&!o.dialect)o.dialect=x.dialect}else{if(ids.has(x.id))x.id=uid();DB.push(x);ix.set(x.primaryWord,x);ids.add(x.id)}});
  save();dRender();eRender();alert(n.length+' entries loaded. The dictionary now has '+DB.length+' words.')};r.readAsText(f)}
 $('#jf').onchange=e=>{if(e.target.files[0])loadJSON(e.target.files[0]);e.target.value=''};
 $('#dload').onclick=$('#eld').onclick=()=>$('#jf').click();
@@ -337,13 +358,13 @@ const toGondiMix=s=>s.split(/([\u0900-\u097F\u200c\u200d]+)/).map((x,i)=>i%2?fro
 $('#er').oninput=()=>{$('#ew').value=toGondiMix($('#er').value);dv()};$('#ew').oninput=dv;
 $('#eit').onchange=()=>{$('#eiu').hidden=$('#eit').value!='url';$('#eif').hidden=$('#eit').value!='file'};
 const shrink=f=>new Promise(r=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,240/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.8))};i.onerror=()=>r('');i.src=u});
-$('#eadd').onclick=async()=>{const w=$('#ew').value.trim();if(!w)return alert('Please enter a Gondi word.');
+$('#eadd').onclick=async()=>{const dia=$('#edia').value.trim();const w=$('#ew').value.trim();if(!w)return alert('Please enter a Gondi word.');
  const t=$('#eit').value;let img='';if(t=='url')img=$('#eiu').value.trim();else if(t=='file'&&$('#eif').files[0])img=await shrink($('#eif').files[0]);
  const sen=s=>s.split(/\s*[,;،，]\s*/).map(x=>x.trim()).filter(Boolean).join(' / '); // several senses of one language are joined with " / " (same as the built-in dictionary)
  const m=[sen($('#eh').value),sen($('#een').value),...$('#erl').value.split(/\s*[,;،，]\s*/)].map(x=>x.trim()).filter(Boolean),em=$('#ee').value.trim(),o=DB.find(d=>d.primaryWord==w);
- if(o){m.forEach(x=>{if(!o.associatedWords.includes(x))o.associatedWords.push(x)});if(img)o.image=img;if(em)o.emoji=em}
- else DB.unshift({id:uid(),primaryWord:w,associatedWords:m,image:img,emoji:em});
- save();['er','ew','eh','een','erl','ee','eiu'].forEach(i=>$('#'+i).value='');$('#eif').value='';dv();eRender();dRender()};
+ if(o){m.forEach(x=>{if(!o.associatedWords.includes(x))o.associatedWords.push(x)});if(img)o.image=img;if(em)o.emoji=em;if(dia)o.dialect=dia}
+ else DB.unshift({id:uid(),primaryWord:w,associatedWords:m,image:img,emoji:em,...(dia?{dialect:dia}:{})});
+ save();['er','ew','eh','een','erl','ee','eiu','edia'].forEach(i=>$('#'+i).value='');$('#eif').value='';dv();eRender();dRender()};
 function eRender(){const q=$('#efq').value.trim(),L=q?find(q):DB,box=$('#elist');box.textContent='';$('#ecnt').textContent=DB.length+' words';
  L.slice(0,100).forEach(x=>{const d=document.createElement('div');d.className='ent';d.style.cursor='default';d.dataset.id=x.id;
   d.innerHTML='<div class="vis">'+vis(x)+'</div><div class="mid"><div class="g hw">'+esc(x.primaryWord)+'</div><div class="dev sub">'+esc(toDev(x.primaryWord))+'</div><div class="row">'+x.associatedWords.map(w=>'<span class="tag">'+esc(w)+'<b class="rm" data-w="'+esc(w)+'">×</b></span>').join('')+'</div><div class="row"><input type="text" placeholder="Add meaning…"><button class="btn add">Add</button></div></div><button class="btn d del">🗑️</button>';box.append(d)});
@@ -395,7 +416,7 @@ const isG=s=>/[\u{11D00}-\u{11D5F}]/u.test(s);
 const BUILTIN='gondi_dictionary_converted.json',seeded=()=>{try{return localStorage.getItem('gdSeeded')=='1'}catch(e){return false}};
 async function builtin(){const r=await fetch(BUILTIN);if(!r.ok)throw new Error('missing');return norm(await r.json())}
 function mergeIn(n){const ix=new Map(DB.map(d=>[d.primaryWord,d])),ids=new Set(DB.map(d=>d.id));n.forEach(x=>{const o=ix.get(x.primaryWord);
- if(o){x.associatedWords.forEach(w=>{if(!o.associatedWords.includes(w))o.associatedWords.push(w)});o.image=o.image||x.image;o.emoji=o.emoji||x.emoji}
+ if(o){x.associatedWords.forEach(w=>{if(!o.associatedWords.includes(w))o.associatedWords.push(w)});o.image=o.image||x.image;o.emoji=o.emoji||x.emoji;if(x.dialect&&!o.dialect)o.dialect=x.dialect}
  else{if(ids.has(x.id))x.id=uid();DB.push(x);ix.set(x.primaryWord,x);ids.add(x.id)}})}
 async function seed(){try{const n=await builtin();if(!n.length||DB.length)return;DB=n;idb('put',DB).catch(()=>{});try{localStorage.setItem('gdSeeded','1')}catch(e){}dRender();eRender()}catch(e){}}
 $('#dbuilt').onclick=async()=>{let n;try{n=await builtin()}catch(e){return alert('The built-in dictionary could not be loaded. Open the app once while online, then try again.')}
@@ -587,6 +608,7 @@ $('#djsend').onclick=async()=>{if(!devOn())return djRender();if(!DB.length)retur
 saveS();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
+<script src="learn.js"></script>
 <script>
 // ---- Install: popup when the app opens + permanent button on the Support screen ----
 (()=>{const SNOOZE_DAYS=0,KEY='installSnoozeUntil', // SNOOZE_DAYS: 0 = ask on every visit; e.g. 3 = stay quiet for 3 days after "Not now"

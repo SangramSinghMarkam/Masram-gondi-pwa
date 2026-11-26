@@ -1,10 +1,12 @@
 // Masram Gondi Learning - offline service worker
 // Bump VERSION whenever any app file changes so devices pick up the update.
-const VERSION = 'v11';
+const VERSION = 'v13';
 const CACHE = 'gondi-learn-' + VERSION;
 const ASSETS = [
   './',
   'index.html',
+  'learn.js',
+  'theme.css',
   'manifest.webmanifest',
   'gondi_dictionary_converted.json',
   'MasaramGondi.ttf',

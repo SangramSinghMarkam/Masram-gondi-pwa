@@ -608,7 +608,9 @@ $('#djsend').onclick=async()=>{if(!devOn())return djRender();if(!DB.length)retur
 saveS();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
+<script src="i18n.js"></script>
 <script src="learn.js"></script>
+<script src="cloud.js"></script>
 <script>
 // ---- Install: popup when the app opens + permanent button on the Support screen ----
 (()=>{const SNOOZE_DAYS=0,KEY='installSnoozeUntil', // SNOOZE_DAYS: 0 = ask on every visit; e.g. 3 = stay quiet for 3 days after "Not now"

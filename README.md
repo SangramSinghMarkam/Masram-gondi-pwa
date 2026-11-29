@@ -12,3 +12,20 @@ Host all files in this folder together over https:// (e.g. GitHub Pages). Open o
 ## Dictionary packs
 Entries may carry an optional `"dialect"` field (e.g. "Betul"). Use Save JSON / Load JSON to share packs.
 Audio is a Hindi (Devanagari) text-to-speech aid, not native Gondi speech.
+
+## Firebase (cloud.js)
+Project `gondi-dictionary-1`, Realtime Database `https://gondi-dictionary-1-default-rtdb.firebaseio.com`.
+Uses the REST API only, so the app stays offline-first. In the Firebase console open Realtime Database > Rules and publish `database.rules.json`.
+- `/dictionary` : community words. Everyone can read; only you write (console). Approved words from `/submissions` are copied here.
+- `/submissions` : words learners share. Write-only from the app; you review them in the console.
+- `/progress/{code}` : optional progress backup, found only with the learner's private sync code.
+Dictionary entry format: `{ "primaryWord": "...", "associatedWords": ["हिंदी", "English"], "emoji": "", "dialect": "Betul" }`.
+
+## Languages (i18n.js)
+First launch asks for the interface language (हिन्दी / English) and the letter-name style (Hindi क, का or English KA, KAA). Both can be changed later in About & Support. Typed answers accept Hindi or Roman; a built-in Hindi keyboard is provided.
+
+## Developer option > Cloud database
+Unlock developer mode in About & Support, then open "Cloud database (Firebase)": Project ID, Database URL, optional Web API key (enables anonymous sign-in) and optional auth token. Use Test connection, Save, or Copy firebase-config.js. Settings are stored on that device only; to ship them to everyone, paste them into `firebase-config.js`, bump `VERSION` in `sw.js`, and upload. Never put a database secret or admin credential in the app.
+
+## Offline
+`sw.js` precaches every file listed in CORE on first visit (https only). The app opens from the saved copy when offline or when the network is slow (3 s). Add any new file to CORE and bump VERSION.

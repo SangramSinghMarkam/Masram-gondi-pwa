@@ -1,7 +1,7 @@
 // Guided learning path: units, lessons, mastery crowns, exercises, smart review, streak and XP.
 // Uses globals from index.html (DB, FAV, VOW, CR, SIG, toDev, fromDev, fromRoman, meanOf, shuf, esc, play, show, openW ...).
 (()=>{
-const KEY='gdPath',TN=['Recognize','Transcribe','Build words'];
+const HIUI=window.LANG=='hi',TLH=window.TL!='en',KEY='gdPath',TN=['Recognize','Transcribe','Build words'];
 const two=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
 const dayN=s=>{const a=s.split('-').map(Number);return Math.round(Date.UTC(a[0],a[1]-1,a[2])/864e5)};
@@ -18,7 +18,8 @@ const cr=id=>(P.l[id]&&P.l[id].c)||0;
 
 // ---------- items ----------
 const CH=new Map(),KAg=KA;
-const mk=(g,r,lab,acc,nd)=>{const it={key:'c:'+g,kind:'ch',g,r,lab,nd:nd||g,acc:[...new Set([...acc,toDev(g)])]};CH.set(it.key,it);return it};
+const NFC=s=>s.normalize('NFC');
+const mk=(g,r,lab,acc,nd)=>{const it={key:'c:'+g,kind:'ch',g,r,lab:TLH?toDev(g):lab,nd:nd||g,acc:[...new Set([...acc,toDev(g)].map(NFC))]};CH.set(it.key,it);return it};
 const vowI=VOW.map(v=>mk(ch(v[0]),v[1],v[1].toUpperCase(),[v[1]]));
 const conI=CR.map((r,i)=>mk(ch(0x11D0C+i),r+'a',(r+'a').toUpperCase(),[r+'a',r]));
 const sigI=SIG.map(s=>mk(KAg+ch(s[0]),'k'+s[1],'K'+s[1].toUpperCase(),['k'+s[1]],ch(s[0])));
@@ -27,17 +28,17 @@ const NUM='zero one two three four five six seven eight nine'.split(' ');
 const digI=[...Array(10)].map((_,i)=>mk(ch(0x11D50+i),''+i,''+i,[''+i,NUM[i]]));
 const cl=s=>{const o=[];for(const c of s){const p=c.codePointAt(0);if(o.length&&p>=0x11D31&&p<=0x11D47)o[o.length-1]+=c;else o.push(c)}return o};
 const nh=s=>s.replace(/\u{11D44}$/u,'');
-const nz=v=>v.trim().toLowerCase().replace(/\s+/g,'');
+const nz=v=>NFC(v.trim().toLowerCase().replace(/\s+/g,''));
 const PHD=[['नमस्ते','Hello / Greetings',1],['आप कैसे हैं','How are you?',1],['मैं ठीक हूँ','I am fine',1],['धन्यवाद','Thank you',1],['फिर मिलेंगे','See you again',1],['मेरा नाम कमला है','My name is Kamala',1],
 ['यह मेरी माँ है','This is my mother',2],['मेरे पिता खेत में हैं','My father is in the field',2],['पानी पियो','Drink water',2],['पेड़ बड़ा है','The tree is big',2],['नदी में पानी है','There is water in the river',2],['सूरज निकला है','The sun has risen',2]];
-const PH=PHD.map((p,i)=>({key:'p:'+i,kind:'ph',hi:p[0],g:fromDev(p[0]),en:p[1],grp:p[2]}));
+const PH=PHD.map((p,i)=>({key:'p:'+i,kind:'ph',hi:p[0],g:fromDev(p[0]),en:HIUI?p[0]:p[1],eng:p[1],grp:p[2]}));
 const DLG=[['A','नमस्ते! आपका नाम क्या है?','Hello! What is your name?'],['B','नमस्ते! मेरा नाम रवि है।','Hello! My name is Ravi.'],['A','आप कहाँ रहते हैं?','Where do you live?'],['B','मैं गाँव में रहता हूँ।','I live in a village.']];
 const NOTE=['Masram Gondi is a script for the Gondi language, spoken by the Gond people of central India.','It is written from left to right. Each consonant carries a built-in \u201ca\u201d sound, and dependent signs (matras) change the vowel.','The script is linked with Munshi Mangal Singh Masaram, who worked to promote it in the 20th century, and it was added to Unicode in 2017.'];
 const RQ={d:[['What is the second speaker called?','Ravi',['Kamala','Mohan','Sita']],['Where does Ravi live?','In a village',['In a city','By the sea','In a forest']]],
  n:[['Which direction is Masram Gondi written?','Left to right',['Right to left','Top to bottom','Bottom to top']],['What does a dependent sign (matra) change?','The vowel sound',['The language','The writing direction','The number']]]};
 
 // dictionary words as practice items
-const mw=e=>{const m=meanOf(e);return(m.en[0]||m.hi[0]||'').trim()};
+const mw=e=>{const m=meanOf(e);return((HIUI?m.hi[0]||m.en[0]:m.en[0]||m.hi[0])||'').trim()};
 const wItem=e=>{const en=mw(e);return en?{key:'w:'+e.id,kind:'wd',g:e.primaryWord,en,hi:toDev(e.primaryWord),id:e.id}:null};
 let _wp=null,_wn=-1,_wd=null;
 const WP=()=>{if(_wp&&_wn===DB.length&&_wd===DB)return _wp;_wp=DB.filter(e=>!/\s/.test(e.primaryWord)).map(wItem).filter(x=>x&&x.en.length<=32&&!isG(x.en));_wp.forEach(x=>x.n=cl(x.g).length);_wn=DB.length;_wd=DB;return _wp};
@@ -69,7 +70,7 @@ const resolve=k=>{const t=k[0];if(t=='c')return CH.get(k);if(t=='p')return PH[+k
 
 // ---------- question builders ----------
 const gs=(g,n)=>'<span class="g" style="font-size:'+(n||30)+'px">'+g+'</span>';
-const card=it=>it.kind=='ch'?gs(it.g)+' = <b>'+esc(it.lab)+'</b>':it.kind=='wd'?gs(it.g,28)+' <span class="dev">'+esc(it.hi)+'</span> = <b>'+esc(it.en)+'</b>':gs(it.g,24)+'<br><span class="dev">'+esc(it.hi)+'</span> = <b>'+esc(it.en)+'</b>';
+const card=it=>it.kind=='ch'?gs(it.g)+' = <b>'+esc(it.lab)+'</b>':it.kind=='wd'?gs(it.g,28)+' <span class="dev">'+esc(it.hi)+'</span> = <b>'+esc(it.en)+'</b>':gs(it.g,24)+'<br><span class="dev">'+esc(it.hi)+'</span>'+(HIUI?'':' = <b>'+esc(it.en)+'</b>');
 const bd=g=>'<span class="bd">'+cl(g).map(c=>'<span><b>'+c+'</b><small class="dev">'+esc(toDev(c))+'</small></span>').join('')+'</span>';
 const cmp=(a,b)=>'<div class="cmp"><div>'+a.g+'<small>'+esc(a.lab)+' (correct)</small></div><div>'+b.g+'<small>'+esc(b.lab)+' (your pick)</small></div></div>';
 const others=(it,pool,n,view)=>{const seen=new Set([view(it)]),r=[];for(const x of shuf(pool)){const v=view(x);if(!seen.has(v)){seen.add(v);r.push(x);if(r.length>=n)break}}return r};
@@ -92,8 +93,8 @@ function mkQ(it,ty,pool){
   if(ty=='g2r')return mc('<p>Which sound is this?</p><div class="big">'+it.g+'</div>',x=>x.lab);
   if(ty=='r2g')return mc('<p>Tap the matching letter for</p><div class="qw dev">'+esc(it.lab)+'</div>',x=>x.g,'g');
   if(ty=='a2g'){q.speak=toDev(it.g);return mc('<p>Listen, then tap the letter you hear</p>'+audioBtn,x=>x.g,'g')}
-  if(ty=='type')return tp('<p>Type its sound (for example ka, aa, 5)</p><div class="big">'+it.g+'</div>',v=>it.acc.includes(nz(v)),esc(it.lab));
-  if(ty=='type_a'){q.speak=toDev(it.g);return tp('<p>Listen and type what you hear</p>'+audioBtn,v=>it.acc.includes(nz(v)),esc(it.lab))}
+  if(ty=='type')return tp('<p>'+(TLH?'Type it in Hindi (for example \u0915, \u0915\u093e, \u096b)':'Type its sound (for example ka, aa, 5)')+'</p><div class="big">'+it.g+'</div>',v=>it.acc.includes(nz(v)),esc(it.lab));
+  if(ty=='type_a'){q.speak=toDev(it.g);return tp('<p>'+(TLH?'Listen and type it in Hindi':'Listen and type what you hear')+'</p>'+audioBtn,v=>it.acc.includes(nz(v)),esc(it.lab))}
   if(ty=='build'){const ws=WP().filter(w=>w.n<=5&&w.g.includes(it.nd));
    if(ws.length&&Math.random()<.6){const w=pick(ws);q.key=it.key;return bl('<p>Build this word with Gondi tiles</p>'+meaningP(w),cl(w.g),'',pool.flatMap(x=>cl(x.g)),2)}
    const dg=k=='ch'&&it.r===''+it.r&&/^\d$/.test(it.r),a=[it];for(let i=0;i<(dg?2:1);i++)a.push(pick(pool.length>1?pool.filter(x=>x!==it):pool));
@@ -102,11 +103,11 @@ function mkQ(it,ty,pool){
   if(ty=='w2m')return mc('<p>What does this word mean?</p><div class="qw">'+it.g+'</div><div class="dev" style="text-align:center">'+esc(it.hi)+'</div>',x=>x.en);
   if(ty=='m2w')return mc('<p>Which Gondi word means</p><div class="qw dev" style="font-size:30px">'+esc(it.en)+'</div>',x=>x.g,'g');
   if(ty=='a2m'){q.speak=it.hi;return mc('<p>Listen, then pick the meaning</p>'+audioBtn,x=>x.en)}
-  if(ty=='type')return tp('<p>Type this word in Roman (kamala) or Hindi</p><div class="qw">'+it.g+'</div>',v=>wOk(v,it.g),'<span class="dev">'+esc(it.hi)+'</span>');
+  if(ty=='type')return tp('<p>'+(TLH||HIUI?'Type this word in Hindi':'Type this word in Roman (kamala) or Hindi')+'</p><div class="qw">'+it.g+'</div>',v=>wOk(v,it.g),'<span class="dev">'+esc(it.hi)+'</span>');
   if(ty=='build')return bl('<p>Build the Gondi word for</p>'+meaningP(it),cl(it.g),'',pool.flatMap(x=>cl(x.g)),2)}
  if(k=='ph'){
   const tk=s=>s.split(' ');
-  if(ty=='p2e')return mc('<p>What does this mean?</p><div class="qw" style="font-size:34px">'+it.g+'</div><div class="dev" style="text-align:center">'+esc(it.hi)+'</div>',x=>x.en);
+  if(ty=='p2e')return mc('<p>What does this mean?</p><div class="qw" style="font-size:34px">'+it.g+'</div>'+(HIUI?'':'<div class="dev" style="text-align:center">'+esc(it.hi)+'</div>'),x=>x.en);
   if(ty=='a2e'){q.speak=it.hi;return mc('<p>Listen, then pick the meaning</p>'+audioBtn,x=>x.en)}
   if(ty=='e2p')return mc('<p>Which phrase means</p><div class="qw dev" style="font-size:28px">'+esc(it.en)+'</div>',x=>x.g,'g sm');
   if(ty=='build_e')return bl('<p>Arrange the words</p><div class="qw dev" style="font-size:28px">'+esc(it.en)+'</div>',tk(it.g),' ',pool.flatMap(x=>tk(x.g)),2);
@@ -144,24 +145,33 @@ function startWords(onlySaved){
  begin({qs:genQs(its,'wd',tiers,pool,10),title:onlySaved?'Saved words practice':'Dictionary words practice',mode:'words',again:()=>startWords(onlySaved)})}
 function startRead(l){begin({qs:[],title:l.t,mode:'read',read:true,l,rd:0,again:()=>startRead(l)});X.first=0;readStep()}
 function readStep(){const l=X.l,s=l.steps[X.rd],last=X.rd==l.steps.length-1;
- const body=s.txt?'<div class="about"><p style="font-size:18px;line-height:1.5">'+esc(s.txt)+'</p></div>':'<div class="about"><b>'+esc(s.spk)+'</b><div class="qw" style="font-size:36px">'+s.g+'</div><div class="dev" style="font-size:22px;text-align:center">'+esc(s.hi)+'</div><div class="row" style="justify-content:center"><button class="btn" id="exau">🔊 Listen</button><button class="btn" id="rdm">Show meaning</button></div><p class="sub" id="rden" hidden style="text-align:center;font-size:17px">'+esc(s.en)+'</p></div>';
+ const body=s.txt?'<div class="about"><p style="font-size:18px;line-height:1.5">'+esc(s.txt)+'</p></div>':'<div class="about"><b>'+esc(s.spk)+'</b><div class="qw" style="font-size:36px">'+s.g+'</div><div class="dev" style="font-size:22px;text-align:center">'+esc(s.hi)+'</div><div class="row" style="justify-content:center"><button class="btn" id="exau">🔊 Listen</button><button class="btn" id="rdm">Show meaning</button></div><p class="sub" id="rden" lang="en" hidden style="text-align:center;font-size:17px">'+esc(s.en)+'</p></div>';
  $('#ex').innerHTML='<div class="pbar"><i style="width:'+(X.rd+1)/l.steps.length*100+'%"></i></div><p class="sub">'+(s.txt?'Read':'Tap through')+' \u00b7 '+(X.rd+1)+' / '+l.steps.length+'</p>'+body+'<div class="row"><button class="btn p" id="rdn">'+(last?'Check understanding \u25b6':'Next \u25b6')+'</button></div>';
  const au=$('#exau');if(au)au.onclick=()=>play([{t:s.hi,e:[]}]);const m=$('#rdm');if(m)m.onclick=()=>{$('#rden').hidden=false;m.hidden=true};
  $('#rdn').onclick=()=>{if(!last){X.rd++;readStep();return}
   X.qs=l.qs.map((r,i)=>{const q={key:'r:'+l.id+i,it:{kind:'rd'},kind:'mcq',cls:'',html:'<p><b>'+esc(r[0])+'</b></p>',opts:shuf([r[1],...r[2]]).map(t=>({ok:t==r[1],h:t})),why:()=>'<p>Correct: <b>'+esc(r[1])+'</b></p>',good:()=>''};return q});
   X.first=X.qs.length;X.i=0;showQ()}}
 
+// Hindi (Devanagari) on-screen keyboard for typed answers
+let hkOpen=HIUI||TLH,hkTab=0;
+const HKD=[['Vowels','अ आ इ ई उ ऊ ऋ ए ऐ ओ औ'.split(' ').map(c=>[c,c])],['Consonants',CD.map(c=>[c,c])],['Signs','ा ि ी ु ू ृ े ै ो ौ ं ः ँ ़ ्'.split(' ').map(c=>['\u25cc'+c,c])],['Digits',[...Array(10)].map((_,i)=>{const c=String.fromCharCode(0x966+i);return[c,c]})]];
+function hkDraw(inp){const box=$('#hkb'),btn=$('#hkt');if(!box||!inp)return;
+ btn.textContent=hkOpen?'\u2328\ufe0f Hide keyboard':'\u2328\ufe0f Hindi keyboard';box.hidden=!hkOpen;
+ if(hkOpen)inp.setAttribute('inputmode','none');else inp.removeAttribute('inputmode');
+ box.innerHTML=hkOpen?'<div class="tabs row">'+HKD.map((d,i)=>'<button type="button" data-hk="'+i+'" class="'+(i==hkTab?'on':'')+'">'+d[0]+'</button>').join('')+'</div><div class="keys hk">'+HKD[hkTab][1].map(([d,c])=>'<button type="button" data-c="'+esc(c)+'">'+d+'</button>').join('')+'</div><div class="row"><button type="button" class="btn" data-sp="1">Space</button><button type="button" class="btn" data-bs="1">\u232b</button></div>':''}
+$('#ex').addEventListener('mousedown',e=>{if(e.target.closest('#hkb'))e.preventDefault()});
+
 function showQ(){
  const q=X.qs[X.i];if(!q)return finish();X.done=false;X.ans=[];
  let h='<div class="pbar"><i style="width:'+X.i/X.qs.length*100+'%"></i></div><p class="sub">'+esc(X.title)+' \u00b7 '+(X.i+1)+' / '+X.qs.length+'</p><div id="exq">'+q.html+'</div>';
  if(q.kind=='mcq')h+='<div class="qa">'+q.opts.map((o,i)=>'<button class="btn'+(q.cls?' '+q.cls:'')+'" data-i="'+i+'">'+(q.cls?o.h:esc(o.h))+'</button>').join('')+'</div>';
- else if(q.kind=='type')h+='<div class="row"><input type="text" id="exin" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Your answer" style="flex:1;min-width:0"><button class="btn p" id="exck">Check</button></div>';
+ else if(q.kind=='type')h+='<div class="row"><input type="text" id="exin" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Your answer" style="flex:1;min-width:0"'+(HIUI||TLH?' lang="hi"':'')+'><button class="btn p" id="exck">Check</button></div><div class="row" style="margin:4px 0"><button type="button" class="btn" id="hkt"></button></div><div id="hkb" hidden></div>';
  else h+='<div id="bla" class="bla"></div><div id="blt" class="row"></div><div class="row"><button class="btn p" id="exck">Check</button></div>';
  $('#ex').innerHTML=h+'<div id="exfb"></div>';
  if(q.kind=='build')blDraw(q);
  const au=$('#exau');if(au)au.onclick=()=>play([{t:q.speak,e:[]}]);
  if(q.speak)setTimeout(()=>{if(X&&X.qs[X.i]===q)play([{t:q.speak,e:[]}])},250);
- if(q.kind=='type'){const inp=$('#exin');inp.focus();inp.onkeydown=e=>{if(e.key=='Enter')$('#exck').click()};$('#exck').onclick=()=>{if(X.done||!inp.value.trim())return;grade(q,q.okf(inp.value),inp.value)}}
+ if(q.kind=='type'){const inp=$('#exin');hkDraw(inp);inp.focus();inp.onkeydown=e=>{if(e.key=='Enter')$('#exck').click()};$('#exck').onclick=()=>{if(X.done||!inp.value.trim())return;grade(q,q.okf(inp.value),inp.value)}}
  if(q.kind=='build')$('#exck').onclick=()=>{if(X.done||!X.ans.length)return;const y=X.ans.map(id=>q.tiles[id].t).join(q.sep);grade(q,y==q.target.join(q.sep),X.ans)}}
 function blDraw(q){const a=X.ans,tl=q.tiles;
  $('#bla').innerHTML=a.length?a.map((id,j)=>'<button class="tile" data-a="'+j+'">'+tl[id].t+'</button>').join(''):'<span class="sub">Tap tiles to build the answer</span>';
@@ -176,6 +186,11 @@ function grade(q,ok,given){
  const nx=$('#exnx');nx.focus();nx.onclick=()=>{X.i++;showQ()};scrollTo(0,document.body.scrollHeight)}
 $('#ex').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!X)return;const q=X.qs[X.i];if(!q||X.done)return;
+ const inp=$('#exin');
+ if(b.id=='hkt'){hkOpen=!hkOpen;return hkDraw(inp)}
+ if(b.dataset.hk!=null){hkTab=+b.dataset.hk;return hkDraw(inp)}
+ if(inp&&(b.dataset.c!=null||b.dataset.sp||b.dataset.bs)){let a=inp.selectionStart==null?inp.value.length:inp.selectionStart,z=inp.selectionEnd==null?a:inp.selectionEnd;
+  if(b.dataset.bs){if(a==z&&a>0)a--;inp.setRangeText('',a,z,'end')}else inp.setRangeText(b.dataset.sp?' ':b.dataset.c,a,z,'end');return}
  if(b.dataset.i!=null&&q.kind=='mcq'){const o=q.opts[+b.dataset.i];grade(q,o.ok,o)}
  else if(b.dataset.t!=null&&q.kind=='build'){X.ans.push(+b.dataset.t);blDraw(q)}
  else if(b.dataset.a!=null&&q.kind=='build'){X.ans.splice(+b.dataset.a,1);blDraw(q)}});
@@ -200,7 +215,7 @@ function finish(){
 
 // ---------- lesson intro ----------
 function ctxHtml(it){const nd=it.nd,out=['<b>'+gs(it.g,36)+' = '+esc(it.lab)+'</b>'];
- if(it.g==it.nd&&it.r&&!/^\d$/.test(it.r)&&conI.includes(it)){out.push('<p class="sub">With vowel signs:</p><div class="lg">'+SIG.map(s=>'<span>'+it.g+ch(s[0])+'<small>'+esc(it.r.slice(0,-1)+s[1])+'</small></span>').join('')+'</div>')}
+ if(it.g==it.nd&&it.r&&!/^\d$/.test(it.r)&&conI.includes(it)){out.push('<p class="sub">With vowel signs:</p><div class="lg">'+SIG.map(s=>'<span>'+it.g+ch(s[0])+'<small>'+esc(TLH?toDev(it.g+ch(s[0])):it.r.slice(0,-1)+s[1])+'</small></span>').join('')+'</div>')}
  const ws=WP().filter(w=>w.g.includes(nd)).sort((a,b)=>a.n-b.n).slice(0,4);
  if(ws.length)out.push('<p class="sub">In dictionary words:</p>'+ws.map(w=>'<div class="ent" data-w="'+w.id+'"><div class="mid"><div class="g hw">'+w.g+'</div><div class="sub dev">'+esc(w.hi)+' \u00b7 '+esc(w.en)+'</div></div></div>').join(''));
  return out.join('')}
@@ -213,7 +228,7 @@ function drawIntro(){const l=cur,c=cr(l.id),b=$('#lint');
  else h+='<p class="sub">Tap through, then answer two quick questions.</p>';
  h+='</div>';
  if(l.kind=='ch')h+='<div class="grid">'+l.items.map(it=>'<div class="card" data-k="'+esc(it.key)+'"><div class="g">'+it.g+'</div><small>'+esc(it.lab)+'</small></div>').join('')+'</div><div id="ctx"></div>';
- if(l.kind=='ph')h+=l.items.map(it=>'<div class="ent" data-p="'+it.key+'"><div class="mid"><div class="g hw">'+it.g+'</div><div class="dev sub">'+esc(it.hi)+'</div><div class="sub">'+esc(it.en)+'</div></div></div>').join('');
+ if(l.kind=='ph')h+=l.items.map(it=>'<div class="ent" data-p="'+it.key+'"><div class="mid"><div class="g hw">'+it.g+'</div><div class="dev sub">'+esc(it.hi)+'</div><div class="sub" lang="en">'+esc(it.eng)+'</div></div></div>').join('');
  if(l.kind!='read')h+='<p><b>Mastery level</b></p><div class="row">'+TN.map((t,i)=>'<button class="chip'+(selTier==i+1?' on':'')+'" data-t="'+(i+1)+'">'+(c>i?'👑 ':'')+(i+1)+'. '+t+'</button>').join('')+'</div>';
  h+='<button class="btn p go" id="lgo">'+(l.kind=='read'?'Start reading':c>=selTier?'Practice again':'Start')+'</button>';
  b.innerHTML=h}
@@ -252,4 +267,5 @@ $('#eadd').addEventListener('click',()=>{const w=$('#ew').value.trim();if(w&&!DB
 // dictionary may finish loading after the page: refresh the path when it does
 let _dn=-1;setInterval(()=>{if(cur0=='home'&&DB.length!==_dn){_dn=DB.length;pathRender()}},1500);
 pathRender();
+window.gpApi={get:()=>JSON.parse(JSON.stringify({xp:P.xp,streak:P.streak,last:P.last,fr:P.fr,goal:P.goal,l:P.l,tested:P.tested,weak:P.weak})),set:o=>{Object.assign(P,o);sv();pathRender()}};
 })();

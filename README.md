@@ -29,3 +29,9 @@ Unlock developer mode in About & Support, then open "Cloud database (Firebase)":
 
 ## Offline
 `sw.js` precaches every file listed in CORE on first visit (https only). The app opens from the saved copy when offline or when the network is slow (3 s). Add any new file to CORE and bump VERSION.
+
+## Footer, Stories and Statistics (story.js)
+- Sticky footer: Home, Story, Statistics, Settings (Settings = language, cloud backup, support, developer option).
+- Story: 4 built-in stories, "Write my story", import, community stories. Reader highlights words while it speaks (Hindi voice) and listens with the browser's speech recognition (hi-IN) to mark words green/red and give 1-3 stars. Where recognition is unavailable, "I read it" is offered.
+- Sharing: link (`#s=`), JSON file, or "Send to community" (`/storysubs`, review in the Firebase console, then copy to `/stories`). Re-publish `database.rules.json` for the new nodes.
+- Statistics: streak, XP, crowns, accuracy, weekly XP chart, unit progress, reading stars, weak letters.

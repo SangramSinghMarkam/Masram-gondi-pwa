@@ -1,11 +1,11 @@
 // Masram Gondi Learning - offline service worker
 // Bump VERSION whenever any app file changes so devices pick up the update.
-const VERSION = 'v16';
+const VERSION = 'v17';
 const CACHE = 'gondi-learn-' + VERSION;
 
 // Needed for the app to start: if any of these fails to download, the install is retried later.
 const CORE = [
-  './', 'index.html', 'i18n.js', 'learn.js', 'cloud.js', 'firebase-config.js', 'theme.css', 'manifest.webmanifest',
+  './', 'index.html', 'i18n.js', 'learn.js', 'cloud.js', 'story.js', 'firebase-config.js', 'theme.css', 'manifest.webmanifest',
   'gondi_dictionary_converted.json', 'MasaramGondi.ttf',
   'fonts/masaram-gondi-400.woff2', 'fonts/devanagari-400.woff2', 'fonts/devanagari-600.woff2',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'

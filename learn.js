@@ -5,15 +5,15 @@ const HIUI=window.LANG=='hi',TLH=window.TL!='en',KEY='gdPath',TN=['Recognize','T
 const two=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
 const dayN=s=>{const a=s.split('-').map(Number);return Math.round(Date.UTC(a[0],a[1]-1,a[2])/864e5)};
-let P={xp:0,streak:0,last:'',fr:1,goal:20,day:'',dxp:0,jump:false,l:{},tested:{},weak:{}};
+let P={xp:0,streak:0,best:0,last:'',fr:1,goal:20,day:'',dxp:0,jump:false,l:{},tested:{},weak:{},hist:{},st:{ses:0,ok:0,tot:0}};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o=='object')P=Object.assign(P,o)}catch(e){}
 const sv=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 const rollDay=()=>{if(P.day!=today()){P.day=today();P.dxp=0}};
 const live=()=>{if(!P.last)return 0;const g=dayN(today())-dayN(P.last);return g<=1||(g==2&&P.fr>0)?P.streak:0};
 function bump(){const t=today();if(P.last==t)return'';const g=P.last?dayN(t)-dayN(P.last):99;let m='';
  if(g==1)P.streak++;else if(g==2&&P.fr>0){P.fr--;P.streak++;m='A streak freeze kept your streak safe. '}else P.streak=1;
- P.last=t;if(P.streak%7==0&&P.fr<2){P.fr++;m+='You earned a streak freeze!'}return m}
-const addXp=n=>{rollDay();P.xp+=n;P.dxp+=n;sv()};
+ P.best=Math.max(P.best||0,P.streak);P.last=t;if(P.streak%7==0&&P.fr<2){P.fr++;m+='You earned a streak freeze!'}return m}
+const addXp=n=>{rollDay();P.xp+=n;P.dxp+=n;P.hist=P.hist||{};const t=today();P.hist[t]=(P.hist[t]||0)+n;Object.keys(P.hist).sort().slice(0,-60).forEach(k=>delete P.hist[k]);sv()};
 const cr=id=>(P.l[id]&&P.l[id].c)||0;
 
 // ---------- items ----------
@@ -206,7 +206,7 @@ function finish(){
  else if(X.mode=='test'){if(acc>=.85){bonus=10;P.tested[X.l.id]=true;P.l[X.l.id]={c:Math.max(was,1)};msg='🎉 Tested out! This lesson is unlocked and the next one is open too.'}else msg='You need 85% to test out. Study the lesson or try again.'}
  else if(X.mode=='read'){bonus=10;P.l[X.l.id]={c:3};msg='✓ Reading complete.'}
  else if(X.mode=='review'){msg=weakKeys().length?weakKeys().length+' weak spot(s) left. Keep going!':'🎉 No weak spots left!'}
- const xp=X.ok*2+bonus;addXp(xp);const sm=bump();sv();
+ const xp=X.ok*2+bonus;P.st=P.st||{ses:0,ok:0,tot:0};if(X.mode!='read'){P.st.ses++;P.st.ok+=X.ok1;P.st.tot+=X.first}addXp(xp);const sm=bump();sv();
  const words=[...new Map(X.qs.filter(q=>q.it&&q.it.kind!='rd').map(q=>[q.it.key,q.it])).values()].slice(0,12);
  $('#ex').innerHTML='<div class="pbar"><i style="width:100%"></i></div><div class="about" style="text-align:center"><div class="trophy">'+(pct>=90?'🏆':pct>=70?'🎉':'💪')+'</div><h2>Session complete</h2><div class="bigscore" id="bsc">'+pct+'%</div><p>'+(X.mode=='read'?'Comprehension: '+X.ok1+' / '+n:'Accuracy: '+X.ok1+' / '+n+' on the first try')+'</p><p><b>⭐ +'+xp+' XP</b> &nbsp; 🔥 '+live()+'-day streak</p><p>'+msg+'</p>'+(sm?'<p class="sub">'+sm+'</p>':'')+(P.dxp>=P.goal&&P.dxp-xp<P.goal?'<p><b>🎯 Daily goal reached!</b></p>':'')+'</div>'+
   (words.length?'<p class="sub">Practiced:</p><div class="lg">'+words.map(w=>'<span>'+w.g+'<small>'+esc(w.kind=='ch'?w.lab:w.en)+'</small></span>').join('')+'</div>':'')+
@@ -267,5 +267,10 @@ $('#eadd').addEventListener('click',()=>{const w=$('#ew').value.trim();if(w&&!DB
 // dictionary may finish loading after the page: refresh the path when it does
 let _dn=-1;setInterval(()=>{if(cur0=='home'&&DB.length!==_dn){_dn=DB.length;pathRender()}},1500);
 pathRender();
-window.gpApi={get:()=>JSON.parse(JSON.stringify({xp:P.xp,streak:P.streak,last:P.last,fr:P.fr,goal:P.goal,l:P.l,tested:P.tested,weak:P.weak})),set:o=>{Object.assign(P,o);sv();pathRender()}};
+window.gpApi={get:()=>JSON.parse(JSON.stringify({xp:P.xp,streak:P.streak,best:P.best||0,last:P.last,fr:P.fr,goal:P.goal,l:P.l,tested:P.tested,weak:P.weak,hist:P.hist||{},st:P.st||{}})),
+ set:o=>{Object.assign(P,o);sv();pathRender()},
+ reward:n=>{addXp(n);const m=bump();sv();pathRender();return m},confetti,hkd:HKD,review:startReview,
+ live,dxp:()=>{rollDay();return P.dxp},
+ info:()=>({units:U.map((u,i)=>{const a=LS.filter(l=>l.u==i);return{t:u.t,i:u.i,done:a.filter(l=>cr(l.id)>=1).length,n:a.length}}),crowns:LS.reduce((t,l)=>t+cr(l.id),0),max:LS.length*3,lessons:LS.filter(l=>cr(l.id)>=1).length,total:LS.length}),
+ weak:()=>weakKeys().slice(0,12).map(k=>{const it=resolve(k);return it&&{g:it.g,m:P.weak[k].m}}).filter(Boolean)};
 })();

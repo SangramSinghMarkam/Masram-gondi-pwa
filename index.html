@@ -215,6 +215,7 @@ input[type=text],input[type=password],select{padding:10px;border:1px solid var(-
  <p id="st">Idle</p>
 </section>
 </main>
+<nav id="botnav" aria-label="Main navigation"><button class="on" data-tab="home"><span>🏠</span><b>Home</b></button><button data-tab="story"><span>📖</span><b>Story</b></button><button data-tab="stats"><span>📊</span><b>Statistics</b></button><button data-tab="set"><span>⚙️</span><b>Settings</b></button></nav>
 <script>
 const $=s=>document.querySelector(s),ch=c=>String.fromCodePoint(c);
 // ---- Gondi tables (official Unicode U+11D00..U+11D5F; same as the Java app) ----
@@ -611,6 +612,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="i18n.js"></script>
 <script src="learn.js"></script>
 <script src="cloud.js"></script>
+<script src="story.js"></script>
 <script>
 // ---- Install: popup when the app opens + permanent button on the Support screen ----
 (()=>{const SNOOZE_DAYS=0,KEY='installSnoozeUntil', // SNOOZE_DAYS: 0 = ask on every visit; e.g. 3 = stay quiet for 3 days after "Not now"

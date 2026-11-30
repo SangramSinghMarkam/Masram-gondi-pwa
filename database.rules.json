@@ -2,31 +2,83 @@
   "rules": {
     ".read": false,
     ".write": false,
-
     "dictionary": {
       ".read": true,
       ".write": false
     },
-
     "submissions": {
       "$id": {
         ".write": "!data.exists() && newData.exists()",
         ".validate": "newData.hasChildren(['primaryWord', 'ts'])",
-        "primaryWord": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
-        "associatedWords": { "$i": { ".validate": "newData.isString() && newData.val().length <= 120" } },
-        "emoji": { ".validate": "newData.isString() && newData.val().length <= 8" },
-        "dialect": { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "ts": { ".validate": "newData.isNumber()" },
-        "$other": { ".validate": false }
+        "primaryWord": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+        },
+        "associatedWords": {
+          "$i": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          }
+        },
+        "emoji": {
+          ".validate": "newData.isString() && newData.val().length <= 8"
+        },
+        "dialect": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "ts": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
-
     "progress": {
       "$code": {
         ".read": true,
         ".write": true,
         ".validate": "$code.matches(/^[a-z0-9]{8,24}$/) && newData.hasChildren(['xp'])",
-        "xp": { ".validate": "newData.isNumber()" }
+        "xp": {
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
+    "stories": {
+      ".read": true,
+      ".write": false
+    },
+    "storysubs": {
+      "$id": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['title', 'lines', 'ts'])",
+        "title": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+        },
+        "titleEn": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "tag": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "lines": {
+          "$i": {
+            ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.hasChild('hi')",
+            "hi": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 300"
+            },
+            "en": {
+              ".validate": "newData.isString() && newData.val().length <= 300"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "ts": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     }
   }

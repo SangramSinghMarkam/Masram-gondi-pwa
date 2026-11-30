@@ -109,7 +109,7 @@ function trc(c){if(H[c])return H[c];
  if(c.includes(' · '))return c.split(' · ').map(trc).join(' · ');
  return c}
 const tr=s=>{if(!HI||typeof s!='string')return s;const core=s.trim();if(!core)return s;const r=trc(core);return r===core?s:s.slice(0,s.indexOf(core))+r+s.slice(s.indexOf(core)+core.length)};
-window.tr=tr;
+window.tr=tr;window.i18nAdd=(h,pt)=>{Object.assign(H,h);if(pt)pt.forEach(p=>PT.push(p))};
 if(HI){const oa=window.alert.bind(window),oc=window.confirm.bind(window);window.alert=m=>oa(tr(String(m)));window.confirm=m=>oc(tr(String(m)))}
 
 // ---------- DOM translation (static text + anything inserted later) ----------

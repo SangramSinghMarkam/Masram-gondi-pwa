@@ -45,7 +45,7 @@ async function share(){
 async function backup(){const o=gpApi.get();o.fav=[...FAV];o.ts={'.sv':'timestamp'};await req('/progress/'+code,'PUT',o);say('Progress backed up. Use your sync code on another device to restore it.')}
 async function restore(){const o=await req('/progress/'+code);if(!o)return say('No backup was found for this sync code.',true);
  if(!confirm('Replace the progress on this device with the backup?\n(XP, streak, crowns, weak spots, saved words)'))return;
- gpApi.set({xp:o.xp||0,streak:o.streak||0,last:o.last||'',fr:o.fr==null?1:o.fr,goal:o.goal||20,l:o.l||{},tested:o.tested||{},weak:o.weak||{}});
+ gpApi.set({xp:o.xp||0,streak:o.streak||0,best:o.best||0,last:o.last||'',fr:o.fr==null?1:o.fr,goal:o.goal||20,l:o.l||{},tested:o.tested||{},weak:o.weak||{},hist:o.hist||{},st:o.st||{}});
  FAV.clear();(o.fav||[]).forEach(i=>FAV.add(i));saveFav();dRender();say('Progress restored.')}
 const run=f=>async()=>{if(!navigator.onLine)return say('No internet connection. Try again when you are online.',true);busy(true);say('Working\u2026');try{await f()}catch(e){say(errText(e),true)}finally{busy(false)}};
 
@@ -90,4 +90,5 @@ buildDev();
 build();
 // silent daily check for community words
 setTimeout(()=>{if(ls('gdCloudAuto')==='0'||!navigator.onLine||Date.now()-(+ls('gdCloudLast')||0)<20*36e5)return;if(!DB.length)return;pull(true).catch(()=>{})},6000);
+window.cloudApi={req,errText};
 })();
